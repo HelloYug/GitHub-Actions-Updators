@@ -2,11 +2,6 @@
 ==================================================
 === NEW UPDATER SESSION ===
 ==================================================
-2026-11-08 05:30:11,137 - WARNING - [SKIPPED] LinkedIn Updater: Missing LINKEDIN_USERNAME or LINKEDIN_PASSWORD.
-
-==================================================
-=== NEW UPDATER SESSION ===
-==================================================
 2026-11-15 05:49:44,745 - WARNING - [SKIPPED] LinkedIn Updater: Missing LINKEDIN_USERNAME or LINKEDIN_PASSWORD.
 
 ==================================================
@@ -23,3 +18,8 @@
 === NEW UPDATER SESSION ===
 ==================================================
 2026-12-06 06:52:21,286 - WARNING - [SKIPPED] LinkedIn Updater: Missing LINKEDIN_USERNAME or LINKEDIN_PASSWORD.
+
+==================================================
+=== NEW UPDATER SESSION ===
+==================================================
+2026-12-13 12:47:56,540 - WARNING - [SKIPPED] LinkedIn Updater: Missing LINKEDIN_USERNAME or LINKEDIN_PASSWORD.
