@@ -1,0 +1,65 @@
+name: Update Instagram Views
+
+on:
+  schedule:
+    # Runs at 02:00 UTC every 3 days (low request footprint, tracks 30-day hot window)
+    - cron: '0 2 */3 * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Tracker mode (auto = delta if cached, baseline = full 1-time exact seed)'
+        required: true
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - baseline
+          - delta
+          - longtail
+          - cached
+
+jobs:
+  update-instagram-views:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        working-directory: instagram-views-updater
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Adaptive Instagram Views Updater
+        working-directory: instagram-views-updater
+        env:
+          PYTHONDONTWRITEBYTECODE: 1
+          IG_SESSION_ID: ${{ secrets.IG_SESSION_ID }}
+        run: |
+          MODE="${{ github.event.inputs.mode || 'auto' }}"
+          python update.py --mode "$MODE" --on-rate-limit exit
+
+      - name: Commit and Push Updated Views & Cache
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]@users.noreply.github.com"
+
+          git add instagram-views-updater/output.json
+          if [ -f instagram-views-updater/database/views_cache.db ]; then
+            git add instagram-views-updater/database/views_cache.db
+          fi
+
+          if ! git diff --quiet || ! git diff --staged --quiet; then
+            git commit -m "chore(instagram-views): update profile views & cache"
+            git pull --rebase origin "${{ github.ref_name }}"
+            git push
+          fi

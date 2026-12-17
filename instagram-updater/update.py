@@ -3,7 +3,8 @@ import time
 import random
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
+from urllib.parse import unquote
 from playwright.sync_api import sync_playwright
 from instagram import InstagramScraper
 from utils import StructuredLogger, format_number, ENABLE_DIAGNOSTICS, SAVE_HTML_ON_SUCCESS, SAVE_SCREENSHOTS
@@ -109,6 +110,21 @@ def main():
     results = []
     output_data = []
     any_failures = False
+
+    # Load existing output.json so blocked/failed runs never wipe out previous valid stats
+    existing_valid = {}
+    if os.path.exists(output_path):
+        try:
+            with open(output_path, 'r', encoding='utf-8') as f:
+                prev_data = json.load(f)
+            if isinstance(prev_data, list):
+                for item in prev_data:
+                    if isinstance(item, dict) and item.get("username") and item.get("status") != "failed":
+                        existing_valid[str(item["username"]).lower()] = item
+        except Exception as e:
+            logger.warning("SYSTEM", f"Could not load existing output.json for fallback: {e}")
+
+    ig_session_id = (os.environ.get("IG_SESSION_ID") or "").strip()
     
     with sync_playwright() as p:
         # Launch Chromium with stealth args
@@ -188,6 +204,21 @@ def main():
                 is_mobile=False,
                 permissions=["geolocation", "notifications"]
             )
+
+            # Optional: inject burner Instagram sessionid cookie to avoid logged-out IP blocks
+            if ig_session_id:
+                try:
+                    context.add_cookies([{
+                        "name": "sessionid",
+                        "value": unquote(ig_session_id),
+                        "domain": ".instagram.com",
+                        "path": "/",
+                        "secure": True,
+                        "httpOnly": True,
+                    }])
+                    logger.info("PROCESS", "Injected IG_SESSION_ID cookie into browser context.")
+                except Exception as cookie_err:
+                    logger.warning("PROCESS", f"Failed to inject IG_SESSION_ID cookie: {cookie_err}")
             
             # Inject stealth scripts
             context.add_init_script("""
@@ -244,7 +275,7 @@ def main():
                             "display": stats.posts.display if stats.posts else "0",
                             "value": stats.posts.value if stats.posts else 0
                         },
-                        "last_updated": datetime.now().strftime("%Y-%m-%dT%H:%M:%SZ")
+                        "last_updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
                     })
                 else:
                     raise Exception("Stats could not be extracted.")
@@ -259,13 +290,19 @@ def main():
                     "followers": "N/A",
                     "details": str(e)
                 })
-                output_data.append({
-                    "id": creator_id,
-                    "name": name,
-                    "username": username,
-                    "status": "failed",
-                    "reason": str(e)
-                })
+                prev_entry = existing_valid.get(username.lower())
+                if prev_entry:
+                    logger.warning("PROCESS", f"Preserving last known good stats for @{username} in output.json.")
+                    output_data.append(prev_entry)
+                else:
+                    output_data.append({
+                        "id": creator_id,
+                        "name": name,
+                        "username": username,
+                        "status": "failed",
+                        "reason": str(e),
+                        "last_updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                    })
                 any_failures = True
                 
             finally:

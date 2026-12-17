@@ -1,6 +1,7 @@
 const updaters = [
     'github-updater',
     'instagram-updater',
+    'instagram-views-updater',
     'leetcode-updater',
     'linkedin-updater',
     'youtube-updater'
@@ -13,7 +14,7 @@ async function fetchStats() {
     let platformResults = [];
 
     for (const updater of updaters) {
-        const platformName = updater.replace('-updater', '');
+        const platformName = updater.replace('-updater', '').replace(/-/g, ' ');
         try {
             const response = await fetch(`./${updater}/output.json`);
             
@@ -36,13 +37,8 @@ async function fetchStats() {
         }
     }
 
-    // Sort: active platforms first, error platforms last
-    platformResults.sort((a, b) => (a.isError === b.isError) ? 0 : a.isError ? 1 : -1);
-
     platformResults.forEach(result => {
-        if (result.isError) {
-            renderEmptyPlatformSection(result.platformName, dashboard);
-        } else {
+        if (!result.isError) {
             renderPlatformSection(result.platformName, result.data, dashboard);
         }
     });

@@ -1,0 +1,20 @@
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Secrets & burner session files (NEVER commit)
+.env
+.env.*
+sessions/
+*.session
+cookies.txt
+
+# Runtime logs & temp files
+*.log
+*.tmp
+database/*.db-journal
+database/*.db-wal
+database/*.db-shm

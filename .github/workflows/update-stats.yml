@@ -37,6 +37,8 @@ jobs:
           PYTHONDONTWRITEBYTECODE: 1
           # Optional: Use a Personal Access Token to avoid GitHub API rate limits
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Optional: Burner Instagram sessionid cookie for instagram-views-updater
+          IG_SESSION_ID: ${{ secrets.IG_SESSION_ID }}
           # Required for linkedin-updater
           LINKEDIN_USERNAME: ${{ secrets.LINKEDIN_USERNAME }}
           LINKEDIN_PASSWORD: ${{ secrets.LINKEDIN_PASSWORD }}

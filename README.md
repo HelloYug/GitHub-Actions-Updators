@@ -20,6 +20,7 @@ Every updater follows the same core workflow:
 | **LeetCode** | Public GraphQL API | Global Rank, Total Solved, Difficulty Breakdown | ⚡ Extremely Fast |
 | **YouTube** | Playwright (Browser Automation) | Subscribers, Total Videos, Total Views | 🐢 Moderate (High Reliability) |
 | **Instagram** | Playwright & HTML Parsing | Followers, Following, Total Posts | 🐢 Moderate (Resilient to API limits) |
+| **Instagram Views** | `instaloader` + 3-Tier SQLite Cache | Total Views, Cached Views, Views Growth, Avg Views, Top Reels | ⚡ Fast Delta (Every 3 days, 0 video downloads) |
 | **LinkedIn** | `linkedin-api` (Mobile App API) | Followers, Connections, Headline, Summary | ⚠️ Strict (Requires Dummy Account) |
 
 ## 🛠️ Global Setup & Templates
@@ -67,8 +68,11 @@ This action is pre-configured to:
 3. Execute the `run_all.py` master script.
 4. Automatically commit and push any changes back to your repository!
 
+The repository also includes a dedicated workflow at `.github/workflows/update-instagram-views.yml` for `instagram-views-updater` that runs every 3 days (`0 2 */3 * *`), supports manual `workflow_dispatch` modes (`auto`, `baseline`, `delta`, `longtail`, `cached`), and commits both `output.json` and the SQLite cache (`database/views_cache.db`). By default, `instagram-views-updater/creators.json` ships empty (`[]`) and skips gracefully until you add your target Instagram usernames (see [`instagram-views-updater/README.md`](instagram-views-updater/README.md) for setup instructions).
+
 **Important Secrets for Automation:**
 - `GITHUB_TOKEN`: (Optional but recommended for `github-updater` to increase rate limits to 5,000/hr).
+- `IG_SESSION_ID`: (Optional but recommended for `instagram-views-updater`. A burner Instagram `sessionid` cookie so Reels `play_count` is not hidden behind login walls).
 - `LINKEDIN_USERNAME` & `LINKEDIN_PASSWORD`: (Strictly required for `linkedin-updater`. Always use a dummy account to prevent bans. If you do not provide these, the LinkedIn scraper will gracefully skip).
 
 ## 📜 Logging & Debugging
@@ -84,6 +88,7 @@ This project features a fully automated, rotating logging system to ensure debug
 
 Since we are scraping data directly, each platform has unique rate limits:
 - **Instagram**: Aggressively monitors IPs. Do not scrape more than ~5-10 accounts sequentially.
+- **Instagram Views**: Relies on Reels/video `play_count` metadata cached in SQLite (`database/views_cache.db`). Anonymous requests may hit login walls or return `0` views; configuring a burner `IG_SESSION_ID` secret is recommended for accurate counts.
 - **LinkedIn**: Will instantly block automated traffic. The updater uses a simulated mobile API but strictly requires dummy credentials. Skip if you don't need it!
 - **GitHub**: Unauthenticated REST API is limited to 60 req/hour. Use the `GITHUB_TOKEN` secret to bump this to 5,000/hour.
 - **YouTube & LeetCode**: Very stable, but avoid sending hundreds of requests per minute to prevent temporary throttling.
