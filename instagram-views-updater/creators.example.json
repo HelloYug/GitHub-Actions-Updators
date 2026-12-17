@@ -1,0 +1,12 @@
+[
+    {
+        "id": 1,
+        "name": "Jane Doe",
+        "username": "janedoe"
+    },
+    {
+        "id": 2,
+        "name": "Another Creator",
+        "username": "anothercreator"
+    }
+]

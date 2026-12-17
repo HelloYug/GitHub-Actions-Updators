@@ -1,5 +1,6 @@
 """
 3-Tier Adaptive Instagram Profile Views Engine (Metadata-Only, Zero Video Downloads).
+Adapted from GramVault: https://github.com/HelloYug/GramVault
 
 Balances Caching, Request Safety, and Accuracy:
   - Phase 1 (Cold Seed / Baseline): Metadata-only pagination of Reels & Posts

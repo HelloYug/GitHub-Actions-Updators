@@ -1,5 +1,6 @@
 """
 Standalone entry point for the Instagram Views Updater flow.
+Adapted from GramVault: https://github.com/HelloYug/GramVault
 
 Reads `creators.json`, runs the 3-tier adaptive views tracker (SQLite cached +
 30-day smart delta + periodic long-tail viral refresh), and writes `output.json`
@@ -183,6 +184,14 @@ def main(argv: List[str] | None = None) -> int:
         creators = [{"id": 1, "name": clean, "username": clean}]
     else:
         creators = _load_creators(config.creators_path)
+
+    if not creators:
+        logger.info(
+            "No creators configured in %s. Copy creators.example.json to creators.json "
+            "and add target usernames to begin tracking.",
+            config.creators_path.name,
+        )
+        return 0
 
     valid_creators = [
         c for c in creators

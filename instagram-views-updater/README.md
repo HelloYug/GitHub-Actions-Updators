@@ -1,5 +1,7 @@
 # Instagram Profile Views Updater (3-Tier Adaptive Flow)
 
+> Part of [**GitHub-Actions-Updators**](https://github.com/HelloYug/GitHub-Actions-Updators) — a modular collection of standalone, template-driven platform stats updaters. Built on the 3-tier adaptive caching & anti-ban pacing architecture from [**GramVault**](https://github.com/HelloYug/GramVault).
+
 A completely standalone, metadata-only Instagram profile views tracker designed for scheduled **GitHub Actions** runs (every 3 days) and local execution. Downloads **zero video files** while balancing **SQLite caching**, **low request counts**, and **high accuracy**.
 
 ---
@@ -33,7 +35,7 @@ flowchart TD
 This updater ships **clean with no hardcoded creators or database files**. `creators.json` starts as `[]`, so scheduled workflows and `run_all.py` will gracefully `[SKIPPED]` it until you add your own target accounts.
 
 ### 1. Add Your Target Creators
-Open `creators.json` and add one or more Instagram accounts:
+Copy `creators.example.json` to `creators.json` (or edit `creators.json` directly) and add one or more Instagram accounts:
 ```json
 [
     {
@@ -78,8 +80,17 @@ python update.py --username <instagram_username> --mode auto
 ```
 On the first run with configured creators, `database/views_cache.db` and `output.json` are generated automatically.
 
-### 4. Run via GitHub Actions
-Managed by `.github/workflows/update-instagram-views.yml`:
+### 4. Enable via GitHub Actions (Template)
+Copy the workflow template into `.github/workflows/`:
+```bash
+cp templates/update-instagram-views.example.yml .github/workflows/update-instagram-views.yml
+```
 - Runs automatically **every 3 days** (`0 2 */3 * *`).
 - For your first run, trigger it manually via **Actions → Update Instagram Views → Run workflow** and select **`baseline`** (or `auto`) to seed the cache.
 - Automatically commits updated `instagram-views-updater/output.json` and `instagram-views-updater/database/views_cache.db` whenever data changes.
+
+---
+
+## Related Project: GramVault
+
+Looking for more than metadata-only view counts? Check out [**GramVault**](https://github.com/HelloYug/GramVault) — the full local-first Instagram Media Archiver, Textual TUI, and 100% offline creator data kit featuring SQLite resume, anti-ban pacing, 3-tier fallback, and brand palette & brief exports.

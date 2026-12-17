@@ -1,5 +1,13 @@
 name: Update Instagram Views
 
+# ==============================================================================
+# TEMPLATE WORKFLOW — Copy this file to:
+#   .github/workflows/update-instagram-views.yml
+# and populate `instagram-views-updater/creators.json` before enabling.
+# Powered by the 3-tier adaptive architecture from GramVault:
+#   https://github.com/HelloYug/GramVault
+# ==============================================================================
+
 on:
   schedule:
     # Runs at 02:00 UTC every 3 days (low request footprint, tracks 30-day hot window)
@@ -43,6 +51,7 @@ jobs:
         working-directory: instagram-views-updater
         env:
           PYTHONDONTWRITEBYTECODE: 1
+          # Optional (recommended): Burner Instagram sessionid cookie stored in GitHub Secrets
           IG_SESSION_ID: ${{ secrets.IG_SESSION_ID }}
         run: |
           MODE="${{ github.event.inputs.mode || 'auto' }}"
@@ -51,7 +60,7 @@ jobs:
       - name: Commit and Push Updated Views & Cache
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
 
           git add instagram-views-updater/output.json
           if [ -f instagram-views-updater/database/views_cache.db ]; then

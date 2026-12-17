@@ -68,7 +68,7 @@ This action is pre-configured to:
 3. Execute the `run_all.py` master script.
 4. Automatically commit and push any changes back to your repository!
 
-The repository also includes a dedicated workflow at `.github/workflows/update-instagram-views.yml` for `instagram-views-updater` that runs every 3 days (`0 2 */3 * *`), supports manual `workflow_dispatch` modes (`auto`, `baseline`, `delta`, `longtail`, `cached`), and commits both `output.json` and the SQLite cache (`database/views_cache.db`). By default, `instagram-views-updater/creators.json` ships empty (`[]`) and skips gracefully until you add your target Instagram usernames (see [`instagram-views-updater/README.md`](instagram-views-updater/README.md) for setup instructions).
+The repository also includes a dedicated workflow template at `templates/update-instagram-views.example.yml` (copy to `.github/workflows/update-instagram-views.yml`) for `instagram-views-updater` (built on the 3-tier adaptive architecture from [**GramVault**](https://github.com/HelloYug/GramVault)) that runs every 3 days (`0 2 */3 * *`), supports manual `workflow_dispatch` modes (`auto`, `baseline`, `delta`, `longtail`, `cached`), and commits both `output.json` and the SQLite cache (`database/views_cache.db`). By default, `instagram-views-updater/creators.json` ships empty (`[]`) and skips gracefully until you add your target Instagram usernames (see [`instagram-views-updater/README.md`](instagram-views-updater/README.md) for setup instructions).
 
 **Important Secrets for Automation:**
 - `GITHUB_TOKEN`: (Optional but recommended for `github-updater` to increase rate limits to 5,000/hr).
